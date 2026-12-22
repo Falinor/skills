@@ -4,6 +4,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { fakeDifft, realDifftDir } from '../support/difftastic.ts';
 import { makeSandbox, type Sandbox } from '../support/sandbox.ts';
 import { filesOf, prepareChange } from '../support/tour.ts';
+import { sameSyntax } from '../../skills/review-tour/scripts/lib/difftastic.ts';
 
 let sandbox: Sandbox;
 beforeEach(() => {
@@ -95,4 +96,10 @@ test("the reviewer's difftastic settings can't loosen the proof", () => {
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(filesOf(folder).get('src/limit.ts')?.proofs, undefined);
+});
+
+test('refuses a name that would write outside its scratch folder', () => {
+  for (const name of ['../escape.ts', 'dir/file.ts', '/abs.ts', '..', '.']) {
+    assert.throws(() => sameSyntax([{ name, before: 'a', after: 'b' }]), /not a file name/);
+  }
 });
