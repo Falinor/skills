@@ -28,6 +28,10 @@ const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([n
 /** For each pair, whether difftastic finds no syntactic change. Any other answer, failure included, proves nothing. */
 export function sameSyntax(pairs: Versions[]): boolean[] {
   if (pairs.length === 0) return [];
+  // Each version is written under its name: a name with a folder in it could land outside the scratch folder.
+  for (const { name } of pairs) {
+    if (name !== path.basename(name) || name === '.' || name === '..') throw new Error(`not a file name: ${name}`);
+  }
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'review-tour-difft-'));
   try {
     const env = cleanEnv();
